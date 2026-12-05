@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waiting for..</title>
+    <!-- css-->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle, #1a1a2e, #16213e, #0f3460);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            color: white;
+        }
+
+        .content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 5rem;
+            margin-bottom: 40px;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+
+        .btn {
+            padding: 20px 60px;
+            font-size: 28px;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(45deg, #ff4757, #ff6b81);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255, 71, 87, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(255, 71, 87, 0.6);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        #snowing {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- html -->
+    <canvas id="snowing"></canvas>
+    <div class="content">
+        <h1 id="main-text">Happy New 2027 Year!</h1>
+        <button class="btn" onclick="showText()">Change Text</button>
+    </div>
+    <!-- JS -->
+    <script>
+        const newarray = [
+            "Happy New Year!",
+            "Receive all your predictions!",
+            "Magic is here!"
+        ];
+        let shownum = 0;
+        const num = document.getElementById('main-text');
+
+        function showText() {
+            num.innerText = newarray[shownum];
+            shownum++;
+
+            if (shownum >= newarray.length) {
+                shownum = 0;
+            }
+        }
+        const snowing = document.getElementById('snowing');
+        const a = snowing.getContext('2d');
+
+        let width, height, snowflakes  = [];
+
+        function setsize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            snowing.width = width;
+            snowing.height = height;
+        }
+
+        window.addEventListener('setsize', setsize);
+        setsize();
+
+        class Snowflake {
+            constructor() {
+                this.reset();
+            }
+        
+
+        reset() { 
+            this.x = Math.random() * width;
+            this.y = Math.random() * height * -1;
+            this.size = Math.random() * 3 + 1;
+            this.speed = Math.random() * 1 + 0.5;
+            this.velX = Math.random() * 0.5 - 0.25;
+            this.opacity = Math.random() * 0.5 + 0.3;
+        }
+
+        update() { 
+            this.y += this.speed;
+            this.x +=  this.velX;
+
+            if (this.y > height) {
+                this.reset();
+                this.y = -10;
+            }
+        }
+
+        draw() {
+            a.beginPath();
+            a.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            a.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+            a.fill();
+        }
+    }
+
+    function newSnowflakes() {
+        snowflakes = [];
+        const nnewnum = 150;
+        for (let i = 0; i < nnewnum; i++) {
+            snowflakes.push(new Snowflake());
+        }
+    }
+
+    function animation() {
+        a.clearRect(0, 0, width, height);
+        snowflakes.forEach(flake => {
+            flake.update();
+            flake.draw();
+        });
+        requestAnimationFrame(animation);
+    }
+
+    newSnowflakes();
+    animation();
+    </script>
+</body>
+</html>
